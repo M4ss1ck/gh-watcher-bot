@@ -43,7 +43,8 @@ const expectValidParts = (
   for (const part of parts) {
     expect(part.length).toBeLessThanOrEqual(limits.maxCharacters);
     expect(countRichBlocks(part)).toBeLessThanOrEqual(limits.maxBlocks);
-    expect(part.startsWith("<h3>@octocat · GitHub activity</h3>")).toBe(true);
+    expect(part.startsWith("<h3>@octocat")).toBe(true);
+    expect(part).not.toContain("GitHub activity");
     for (const tag of ["details", "summary", "ul", "li", "p", "a"]) {
       expect(balanced(part, tag)).toBe(true);
     }
@@ -71,12 +72,11 @@ describe("countRichBlocks", () => {
 });
 
 describe("renderRichEventDigest", () => {
-  test("renders one repository as an open section with nested commit lists", () => {
+  test("renders one repository as a collapsed section with nested commit lists", () => {
     expect(renderRichEventDigest([pushEvent, releaseEvent], base)).toEqual([
       [
-        "<h3>@octocat · GitHub activity</h3>",
-        "<p><tg-time unix=\"1779274800\" format=\"r\">2026-05-20 11:00 UTC</tg-time></p>",
-        "<details open><summary><a href=\"https://github.com/octocat/hello-world\">octocat/hello-world</a> · 1 push, 1 release</summary>",
+        "<h3>@octocat · <tg-time unix=\"1779274800\" format=\"r\">2026-05-20 11:00 UTC</tg-time></h3>",
+        "<details><summary><a href=\"https://github.com/octocat/hello-world\">octocat/hello-world</a> · 1 push, 1 release</summary>",
         "<ul>",
         "<li><a href=\"https://github.com/octocat\">octocat</a> <a href=\"https://github.com/octocat/hello-world/commit/abc123456789\">pushed 2 commits to main</a>",
         "<ul><li>Fix parser &lt;edge&gt;</li><li>Add tests &amp; docs</li></ul></li>",
@@ -156,7 +156,7 @@ describe("renderRichEventDigest", () => {
     expect(parts.length).toBeGreaterThan(1);
     expectValidParts(parts, limits);
     expect(parts.slice(1).every((part) => part.includes("(continued)</summary>"))).toBe(true);
-    expect(parts.every((part) => part.includes("<details open>"))).toBe(true);
+    expect(parts.join("")).not.toContain("<details open>");
     expect(parts.join("").match(/>pushed 2 commits to main</gu)).toHaveLength(12);
   });
 
@@ -218,7 +218,7 @@ describe("renderRichEventDigest", () => {
 });
 
 describe("renderRichAiDigest", () => {
-  test("renders model prose as escaped paragraphs inside an open section", () => {
+  test("renders model prose as escaped paragraphs inside a collapsed section", () => {
     const parts = renderRichAiDigest(
       new Map([[pushEvent.repoName, "Shipped <v2> & more.\n\nAlso fixed a bug."]]),
       [pushEvent, releaseEvent],
@@ -227,9 +227,8 @@ describe("renderRichAiDigest", () => {
 
     expect(parts).toEqual([
       [
-        "<h3>@octocat · GitHub activity</h3>",
-        "<p><tg-time unix=\"1779274800\" format=\"r\">2026-05-20 11:00 UTC</tg-time></p>",
-        "<details open><summary><a href=\"https://github.com/octocat/hello-world\">octocat/hello-world</a> · 1 push, 1 release</summary>",
+        "<h3>@octocat · <tg-time unix=\"1779274800\" format=\"r\">2026-05-20 11:00 UTC</tg-time></h3>",
+        "<details><summary><a href=\"https://github.com/octocat/hello-world\">octocat/hello-world</a> · 1 push, 1 release</summary>",
         "<p>Shipped &lt;v2&gt; &amp; more.</p><p>Also fixed a bug.</p>",
         "</details>"
       ].join("")
