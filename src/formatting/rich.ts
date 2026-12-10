@@ -50,16 +50,16 @@ const actorLink = (login: string): string =>
   link(`https://github.com/${encodeURIComponent(login)}`, login);
 
 const renderHeader = (login: string, since: Date | null): string => {
-  const title = `<h3>@${escapeHtml(login)} · GitHub activity</h3>`;
+  const title = `@${escapeHtml(login)}`;
 
   if (since === null) {
-    return title;
+    return `<h3>${title}</h3>`;
   }
 
   const unix = Math.floor(since.getTime() / 1000);
   const fallback = escapeHtml(formatDateTimeInTimeZone(since, "UTC"));
 
-  return `${title}<p><tg-time unix="${unix}" format="r">${fallback}</tg-time></p>`;
+  return `<h3>${title} · <tg-time unix="${unix}" format="r">${fallback}</tg-time></h3>`;
 };
 
 const countLabel = (event: StoredEvent): [string, string] => {
@@ -174,7 +174,6 @@ const tooSmall = (): RangeError =>
 const packSections = (sections: RepoSection[], options: RichDigestOptions): string[] => {
   const header = renderHeader(options.login, options.since);
   const limits = options.limits ?? richMessageLimits;
-  const open = sections.length === 1 ? " open" : "";
   const charBudget = limits.maxCharacters - header.length;
   const blockBudget = limits.maxBlocks - countRichBlocks(header);
   const parts: Part[] = [];
@@ -196,7 +195,7 @@ const packSections = (sections: RepoSection[], options: RichDigestOptions): stri
   for (const section of sections) {
     const counts = section.counts === "" ? "" : ` · ${escapeHtml(section.counts)}`;
     const sectionOpen = (continued: boolean): string =>
-      `<details${open}><summary>${repoLink(section.repoName)}${counts}${continued ? " (continued)" : ""}</summary>${section.list ? "<ul>" : ""}`;
+      `<details><summary>${repoLink(section.repoName)}${counts}${continued ? " (continued)" : ""}</summary>${section.list ? "<ul>" : ""}`;
     const sectionClose = `${section.list ? "</ul>" : ""}</details>`;
     const whole = `${sectionOpen(false)}${section.items.join("")}${sectionClose}`;
 

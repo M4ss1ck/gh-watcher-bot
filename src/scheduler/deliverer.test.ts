@@ -104,7 +104,7 @@ describe("runDeliveryTask", () => {
     expect(result.eventCount).toBe(2);
     expect(result.format).toBe("rich");
     expect(sentMessages.length).toBe(1);
-    expect(sentMessages[0]).toContain("@octocat · GitHub activity");
+    expect(sentMessages[0]).toContain("<h3>@octocat");
     expect(cursorWrites.map((date) => date.toISOString())).toEqual([
       "2026-05-20T12:10:00.000Z"
     ]);
@@ -341,7 +341,7 @@ describe("runDeliveryTask with ai summaries", () => {
     });
 
     expect(sentMessages[0]).toContain("<ul>");
-    expect(sentMessages[0]).toContain("<details open>");
+    expect(sentMessages[0]).toContain("<details>");
   });
 
   test("falls back to the mechanical digest when the summarizer fails", async () => {
@@ -364,7 +364,7 @@ describe("runDeliveryTask with ai summaries", () => {
     expect(result.status).toBe("ok");
     expect(sentMessages.length).toBe(1);
     expect(sentMessages[0]).toContain("<ul>");
-    expect(sentMessages[0]).toContain("@octocat · GitHub activity");
+    expect(sentMessages[0]).toContain("<h3>@octocat");
     expect(cursorWrites.length).toBe(1);
   });
 
@@ -390,7 +390,7 @@ describe("runDeliveryTask with ai summaries", () => {
     expect(result.status).toBe("ok");
     expect(sentMessages.length).toBe(1);
     expect(sentMessages[0]).toContain("<ul>");
-    expect(sentMessages[0]).toContain("@octocat · GitHub activity");
+    expect(sentMessages[0]).toContain("<h3>@octocat");
     expect(cursorWrites.length).toBe(1);
   });
 
